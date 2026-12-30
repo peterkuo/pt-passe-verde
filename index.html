@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt" data-region="PT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="pt-passe-verde — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f5f3ee">
+  <meta name="description" content="Calculadora Passe Ferroviário Verde vs. Navegante (PT 2026): compare CP Passe Verde (€20/30d), Navegante Municipal (€30), Metropolitano (€40), +65 (€20) e Metro/Carris Zapping (€1,72) ou Simples (€1,90) 100 % localmente.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="pt-passe-verde">
-  <meta property="og:description" content="pt-passe-verde — a simple offline counter for phones, tablets and desktops.">
-  <title>pt-passe-verde</title>
+  <meta property="og:title" content="Passe Ferroviário Verde vs. Navegante — Calculadora PT 2026">
+  <meta property="og:description" content="Compensa o Passe Ferroviário Verde (€20), o Navegante (€30/€40/€20), o combo ou Zapping (€1,72)? Cálculo exato em cêntimos EUR 100 % offline.">
+  <title>Passe Ferroviário Verde vs. Navegante</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,59 +27,280 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">pt-passe-verde</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main data-region="PT">
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16"/><circle cx="8.5" cy="14.5" r="1"/><circle cx="15.5" cy="14.5" r="1"/><path d="m8 18-2 3"/><path d="m16 18 2 3"/></svg>
+          <strong id="appTitle" data-text="appTitle">Passe Verde vs. Navegante</strong>
+          <span class="region-pill" dir="ltr" data-text="regionBadge">PT · CP &amp; AML 2026</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="undoStepBtn" type="button" class="icon-btn" aria-label="Desfazer" disabled>↶</button>
+        <button id="redoStepBtn" type="button" class="icon-btn" aria-label="Refazer" disabled>↷</button>
+        <button id="help" type="button" class="icon-btn" aria-label="Ajuda e definições" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <div id="lawReview" class="law-banner" role="status" hidden>
+      <span data-text="lawReviewText">Tarifários oficiais 2026 (Metro/Carris desde 2026-01-01; Passe Verde desde 2024-10-21; Navegante congelado). Confirme sempre eventuais atualizações em cp.pt, navegante.pt e metrolisboa.pt.</span>
+    </div>
+
+    <div id="storageBanner" class="storage-banner" role="status" hidden>
+      <span data-text="storageRecoveryMsg">As definições guardadas tinham um formato incompatível. Foram aplicados valores seguros.</span>
+      <button id="recoverStorageBtn" type="button" class="btn-ghost" data-text="storageRecoverBtn">Limpar dados guardados</button>
+    </div>
+
+    <div id="errorBanner" class="storage-banner" role="alert" hidden>
+      <span data-text="errorRecovery">Erro inesperado. Reponha os valores ou recarregue a página.</span>
+      <button id="errorReset" type="button" class="btn-ghost" data-text="reset">Repor</button>
+    </div>
+
+    <div class="workbench-grid">
+      <section class="card hero-card" aria-live="polite">
+        <div class="hero-head">
+          <span class="label" data-text="heroLabel">Opção mensal mais económica (30 dias)</span>
+          <span id="statusPill" class="status-pill" data-status="ok">Navegante + Passe Verde · poupa 33,96 €</span>
+        </div>
+
+        <div class="hero-metric">
+          <output id="bestCostOut" dir="ltr">Navegante + Passe Verde · 60,00 € / mês</output>
+          <span id="savingsInlineOut" class="sub-metric num" dir="ltr">Poupa 33,96 €/mês face à 2.ª opção · 720,00 €/ano (43 urbanas + 8 CP)</span>
+        </div>
+
+        <div class="compare-bars" aria-hidden="true">
+          <div class="bar-row">
+            <span id="barSingleLabel" class="bar-label" data-text="barSingleLabel">Avulsos / Zapping</span>
+            <div class="bar-track"><span id="barSingleFill" class="bar-fill bar-option" style="width:100%"></span></div>
+            <strong id="barSingleVal" class="bar-val num" dir="ltr">133,96 €</strong>
+          </div>
+          <div class="bar-row">
+            <span id="barPasseVerdeLabel" class="bar-label" data-text="barPasseVerdeLabel">Passe Verde (€20) + urbano</span>
+            <div class="bar-track"><span id="barPasseVerdeFill" class="bar-fill bar-option" style="width:70.1%"></span></div>
+            <strong id="barPasseVerdeVal" class="bar-val num" dir="ltr">93,96 €</strong>
+          </div>
+          <div class="bar-row">
+            <span id="barNaveganteLabel" class="bar-label" data-text="barNaveganteLabel">Nav. Metrop. + CP avulso</span>
+            <div class="bar-track"><span id="barNaveganteFill" class="bar-fill bar-option" style="width:74.6%"></span></div>
+            <strong id="barNaveganteVal" class="bar-val num" dir="ltr">100,00 €</strong>
+          </div>
+          <div class="bar-row">
+            <span id="barComboLabel" class="bar-label" data-text="barComboLabel">Nav. Metrop. + Passe Verde</span>
+            <div class="bar-track"><span id="barComboFill" class="bar-fill bar-option is-winner" style="width:44.8%"></span></div>
+            <strong id="barComboVal" class="bar-val num accent-text" dir="ltr">60,00 €</strong>
+          </div>
+        </div>
+
+        <div class="hero-foot-grid">
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiTripsLabel">Viagens estimadas / 30 dias</span>
+            <strong id="tripsOut" class="num" dir="ltr">51 viagens</strong>
+            <small id="tripsSub" class="cell-sub num" dir="ltr">43 Metro/Carris (5 d/sem) · 8 CP</small>
+          </div>
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiAnnualLabel">Custo anualizado (12 meses)</span>
+            <strong id="annualOut" class="num accent-text" dir="ltr">720,00 €</strong>
+            <small id="annualSub" class="cell-sub" data-text="kpiAnnualSubFmt">Passe Verde 60d €40 · 90d €60</small>
+          </div>
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiBreakEvenLabel">Ponto de equilíbrio</span>
+            <strong id="breakEvenOut" class="num" dir="ltr">24 urb. · 3 CP</strong>
+            <small id="breakEvenSub" class="cell-sub num" dir="ltr">Navegante ≥ 24 v. · Passe Verde ≥ 3 v.</small>
+          </div>
+          <div class="foot-cell">
+            <span class="muted" data-text="kpiSavingsSingleLabel">Poupança face a avulsos</span>
+            <strong id="savingsSingleOut" class="num accent-text" dir="ltr">73,96 €</strong>
+            <small id="savingsSingleSub" class="cell-sub num" dir="ltr">Urbano: 1,72 € · CP: 7,50 €</small>
+          </div>
+        </div>
+
+        <p id="insightBanner" class="insight-banner"></p>
+      </section>
+
+      <section class="card controls-card">
+        <div class="field">
+          <span class="label" data-text="presetLabel">Cenários rápidos (4 vencedores distintos)</span>
+          <div class="preset-grid-4" role="group">
+            <button id="presetOccasionalBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetOccasional">Ocasional · 2 d/s</button>
+            <button id="presetCpRegionalBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetCpRegional">CP Regional · 16 v.</button>
+            <button id="presetLisbonDailyBtn" type="button" class="preset-btn" aria-pressed="false" data-text="presetLisbonDaily">Lisboa · 5 d/s</button>
+            <button id="presetMultimodalBtn" type="button" class="preset-btn" aria-pressed="true" data-text="presetMultimodal">Intercidades + AML</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="naveganteTierLabel">Modalidade navegante® (mês civil · AML 2026)</span>
+          <div class="seg-row-4" role="group">
+            <button type="button" class="seg-btn" data-navegante-tier="municipal" aria-pressed="false" data-text="tierMunicipal">Municipal (€30)</button>
+            <button type="button" class="seg-btn" data-navegante-tier="metropolitano" aria-pressed="true" data-text="tierMetropolitano">Metrop. (€40)</button>
+            <button type="button" class="seg-btn" data-navegante-tier="senior65" aria-pressed="false" data-text="tierSenior65">+65 (€20)</button>
+            <button type="button" class="seg-btn" data-navegante-tier="free" aria-pressed="false" data-text="tierFree">Sub23 / €0</button>
+          </div>
+          <small id="tierHint" class="tier-hint">navegante® Metropolitano (€40,00/mês): 18 concelhos AML (inclui corredores CP AML até Carregado/Jerumelo).</small>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="urbanTicketLabel">Tarifa ocasional Metro Lisboa / Carris (desde 2026-01-01)</span>
+          <div class="seg-row-2" role="group">
+            <button type="button" class="seg-btn" data-urban-ticket="zapping" aria-pressed="true" data-text="ticketZapping">Zapping (€1,72)</button>
+            <button type="button" class="seg-btn" data-urban-ticket="simple" aria-pressed="false" data-text="ticketSimple">Bilhete Simples (€1,90)</button>
+          </div>
+          <small id="urbanTicketHint" class="tier-hint">Zapping (€1,72): assume 1 validação/operador por sentido — transbordo Carris ↔ Metro cobra €1,72 em cada operador.</small>
+        </div>
+
+        <div class="days-grid-2">
+          <div class="field">
+            <label for="weekdayDaysInput" class="label" data-text="weekdayDaysLabel">Dias úteis Metro/Carris / sem. (0–5)</label>
+            <div class="stepper">
+              <button id="weekdayDaysDown" type="button" aria-label="-1">−1</button>
+              <input size="1" id="weekdayDaysInput" type="text" inputmode="numeric" autocomplete="off" data-min="0" data-max="5" value="4" dir="ltr">
+              <button id="weekdayDaysUp" type="button" aria-label="+1">+1</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="weekendDaysInput" class="label" data-text="weekendDaysLabel">Dias de fim de semana / sem. (0–2)</label>
+            <div class="stepper">
+              <button id="weekendDaysDown" type="button" aria-label="-1">−1</button>
+              <input size="1" id="weekendDaysInput" type="text" inputmode="numeric" autocomplete="off" data-min="0" data-max="2" value="1" dir="ltr">
+              <button id="weekendDaysUp" type="button" aria-label="+1">+1</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="days-grid-2">
+          <div class="field">
+            <label for="cpTripsInput" class="label" data-text="cpTripsLabel">Viagens CP fora da AML / 30 d (0–60)</label>
+            <div class="stepper">
+              <button id="cpTripsDown" type="button" aria-label="-1">−1</button>
+              <input size="1" id="cpTripsInput" type="text" inputmode="numeric" autocomplete="off" data-min="0" data-max="60" value="8" dir="ltr">
+              <button id="cpTripsUp" type="button" aria-label="+1">+1</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="cpFareInput" class="label" data-text="cpFareLabel">Bilhete simples CP fora AML (€, ex: 7,50)</label>
+            <div class="stepper">
+              <button id="cpFareDown" type="button" aria-label="Diminuir 0,50 €">−0,5</button>
+              <input size="1" id="cpFareInput" type="text" inputmode="decimal" autocomplete="off" data-min="0" data-max="200" value="7,50" dir="ltr">
+              <button id="cpFareUp" type="button" aria-label="Aumentar 0,50 €">+0,5</button>
+            </div>
+          </div>
+        </div>
+        <small id="cpScopeHint" class="tier-hint" data-text="cpScopeHint">Apenas viagens CP fora da cobertura AML do navegante® (ex.: Intercidades ou Regional além Carregado/Jerumelo).</small>
+      </section>
+
+      <section class="card actions-card">
+        <p class="statutory-bar" data-text="formulaRuleBar">Cálculo exato em cêntimos EUR (BigInt HALF_UP/CEIL) · Passe Verde não cobre Metro/Carris · Intercidades 2.ª cl. exige reserva ≤24 h</p>
+        <div class="trace-meta" dir="ltr">
+          <span data-text="traceLabel">Regra ativa:</span>
+          <code id="traceRuleVal">pt-cp-navegante-2026 · 2026-12-30</code>
+        </div>
+
+        <button id="shareIncludeScenarioBtn" type="button" class="privacy-optin-btn" aria-pressed="false">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span data-text="shareIncludeScenarioLabel">Incluir os meus dias, viagens CP e ligação #-cenário ao partilhar</span>
+        </button>
+
+        <div class="action-row">
+          <button id="shareBtn" type="button" class="btn-primary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+            <span data-text="shareResultBtn">Partilhar</span>
+          </button>
+          <button id="copySummary" type="button" class="btn-secondary">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copySummary">Copiar</span>
+          </button>
+          <button id="exportCsvBtn" type="button" class="btn-ghost" data-text="exportCsvBtn">CSV</button>
+          <button id="printBtn" type="button" class="btn-ghost" data-text="printBtn">Imprimir</button>
+          <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Repor</button>
+        </div>
+
+        <div id="copyFallbackBox" class="copy-fallback" hidden>
+          <div class="copy-fallback-head">
+            <label for="copyFallbackArea" data-text="copyManualHint">Selecione e copie o cálculo:</label>
+            <button id="closeCopyFallbackBtn" type="button" class="btn-ghost" data-text="close">Fechar</button>
+          </div>
+          <textarea id="copyFallbackArea" rows="4" readonly></textarea>
+        </div>
+
+        <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      </section>
+    </div>
   </main>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <h2 id="guide" data-text="help">Ajuda e definições</h2>
+      <button id="close" aria-label="Fechar">×</button>
     </form>
+
     <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
+      <label for="language" data-text="language">Idioma</label>
+      <select id="language" aria-label="Idioma"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+
+    <button id="share" type="button" class="share-top-btn">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4"/><path d="m15.4 6.5-6.8 4"/></svg>
+      <span data-text="share">Partilhar ligação da app</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">Tarifários oficiais 2026 (CP, navegante® e Metro Lisboa)</h3>
+      <p data-text="rulesBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="scopeHeading">Exclusões críticas e reserva Intercidades</h3>
+      <p data-text="scopeBody"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="disclaimerHeading">Privacidade e aviso legal</h3>
+      <p data-text="disclaimerBody"></p>
+    </section>
+
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <button id="update" type="button" data-text="checkUpdate" hidden>Procurar atualizações e instalar</button>
     <p data-text="browserUpdates"></p>
     <span id="updateStatus" role="status"></span>
     <a id="offline" href="./offline.html" download="pt-passe-verde.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      <span data-text="download">Transferir HTML offline</span> <small dir="ltr">Ctrl+S · ⌘S</small>
     </a>
     <p data-text="downloadHelp"></p>
     <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <summary data-text="pastTitle">Histórico de versões</summary>
+      <div class="current-version"><span data-text="pastCurrent">Versão atual</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
       <p data-text="pastHint"></p>
       <p id="versionNotice" role="status" hidden></p>
       <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Mostrar todas as versões</button>
     </details>
     <h3>iPhone / iPad</h3>
     <p data-text="installApple"></p>
     <h3>Android</h3>
     <p data-text="installAndroid"></p>
     <!-- /web:install -->
+
     <footer>
       <p data-text="author"></p>
       <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pt-passe-verde&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Mais apps da TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=pt-passe-verde&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Reportar erro / sugestão / pedido</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Desfazer</button>
+  </div>
 </body>
 </html>

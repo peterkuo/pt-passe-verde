@@ -1,45 +1,26 @@
-# pt-passe-verde
+# Passe Ferroviário Verde vs. Navegante (`pt-passe-verde`)
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+葡萄牙 2026 年 CP **Passe Ferroviário Verde**（€20,00 / 30 天；60 天 €40 / 90 天 €60）與里斯本都會區 **navegante®**（Municipal €30,00、Metropolitano €40,00、+65 €20,00）及 Metro Lisboa / Carris 單程票／Zapping 損益試算工具。
 
-## Page views
+- **版本**：`v001 · Beta`（`(A)` 類地區法規工具，`data-region="PT"`，`PT-11`，`Europe/Lisbon`）
+- **UI 語言**：`pt`（葡萄牙文）與 `en`（英文）；公開目錄 18 語見 [tools/directory-names.json](tools/directory-names.json)
+- **幣別與精度**：ISO 4217 `EUR`，全程 `BigInt` 歐元分（`moneyDigits: 2`、`HALF_UP`/`CEIL`）
+- **隱私預設**：100 % 本機離線運算；預設分享僅含公開網址（`privacy.share: "none"`），勾選 `#shareIncludeScenarioBtn` 才附帶個人情境 `#-link`
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/pt-passe-verde/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+## 2026 官方費率來源
 
-## Updates and offline use
+| 方案／票種 | 2026 官方費率 | 生效日與適用範圍 | 官方來源 |
+| --- | --- | --- | --- |
+| **Passe Ferroviário Verde** | **€20,00 / 30 天（連續日）**（60 天 €40 / 90 天 €60） | `2024-10-21` 首推、`2026-09-27` 擴展涵蓋 CP Urbanos、`2026-11-30` 支援 Fertagus 數位卡；涵蓋 CP Regional、InterRegional、Intercidades 2 等艙（發車前 24 小時內免費強制劃位，每日上限 2 趟）及里斯本／波多／科英布拉 CP Urbanos；**不含**里斯本地鐵、Carris、Transtejo、Alfa Pendular、1 等艙、IC-E、Celta 與 Elvas–Badajoz | [cp.pt/info/w/ferroviario-verde](https://www.cp.pt/info/w/ferroviario-verde) |
+| **navegante® Municipal** | **€30,00 / 月（日曆月）** | 2025–2026 凍漲；AML 單一市鎮全運具（Metro、Carris、CP Urbanos、Fertagus、Transtejo） | [navegante.pt](https://www.navegante.pt/) |
+| **navegante® Metropolitano** | **€40,00 / 月（日曆月）** | 2025–2026 凍漲；AML 全 18 個市鎮全運具（含 Carregado/Jerumelo 等 AML CP 走廊；輸入欄僅填 **AML 覆蓋以外** 之 CP 行程） | [navegante.pt](https://www.navegante.pt/) |
+| **navegante® +65 / Sub23 免費** | **+65 €20,00 / 月**；**Sub23（≤23 歲）Metropolitano 免費 €0**；**里斯本市稅籍 65 歲以上 Urbano 免費 €0** | 皆可在介面直接選擇（`+65 (€20)`、`Sub23 / €0`） | [navegante.pt](https://www.navegante.pt/) |
+| **Metro Lisboa / Carris 單程** | **Zapping €1,72**（單一營運商單向計次，Carris ↔ Metro 轉乘各扣 €1,72）；**Bilhete Simples €1,90**（含 60 分鐘跨營運商轉乘）；Contactless €1,92；24h €7,25 | 自 **`2026-01-01`** 起調整生效（2025 年為 €1,66 / €1,85）。CP 參考單程：Regional Lisboa–Santarém €7,50；Intercidades 2 等艙 Lisboa–Porto **€28,05**。年化採 12 × 30 天（360 天對照日曆年 365 天） | [metrolisboa.pt/comprar/tarifarios](https://www.metrolisboa.pt/comprar/tarifarios/) |
 
-Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
+## 本機開發與驗收
 
-To keep a version, download its offline HTML before updating. The saved file stays on that version even when connected to the internet. Keep the old file and download a new copy after updating the website.
-
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
-
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
-
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally.
-
-## Version history
-
-Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
-
-On an authorized release, `node tools/publish.mjs` archives the previous published build and keeps the preview number. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
-
-## Development
-
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
-
-```sh
-node tools/prepare-preview.mjs
-node --test tools/verify.mjs
-node tools/preview.mjs
+```powershell
+node ..\webapp-kit\tools\upgrade-fleet.mjs --apps pt-passe-verde --rebuild-offline --verify --smoke
+node --test tools\verify.mjs
+node ..\webapp-kit\tools\test-profile.mjs . --require-confirmed
 ```
-
-Check that origin/main reflects the last push. The first preview uses v001. Changes after a release use its next number. Starting the preview server also prepares the version and offline build. Repeat the preparation command after edits to regenerate the download without advancing the number. An unchanged published checkout keeps its original version.
-
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Fill all 18 localized display names in `tools/directory-names.json` before publishing. Both Chinese entries need Chinese text. The initial test skips an entirely blank map. The publisher always checks the names before archiving or pushing and verifies the preview number against the remote. The publisher uses the sibling webapp-kit and webApps checkouts and authenticated GitHub CLI to verify the public deployment and update the shared directory. Retry the same command after fixing a failed sync. Check the live UI separately.
-
-## Author and license
-
-I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
-
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)

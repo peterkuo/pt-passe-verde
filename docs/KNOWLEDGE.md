@@ -1,52 +1,21 @@
-# pt-passe-verde 專案知識庫
+# 專案知識庫 (`pt-passe-verde`)
 
-> 最後壓縮日期：待初次整理
-> 本檔為 `pt-passe-verde` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手；壓縮後建議 ≤ 150 行，不抄錄全域共通規範）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
+## 🎯 願景、憲法與真人原話
 
-## 領域與參考關係（R223）
+- 聚焦葡萄牙通勤族 2026 年最常見決策：**CP Passe Ferroviário Verde (€20/30d)**、**navegante® (Municipal €30 / Metropolitano €40 / +65 €20)**、**兩者組合**與**Metro/Carris Zapping (€1,72) / Simples (€1,90)＋CP 單程票**的四向 30 天總成本比對。
+- 嚴守 R266 護欄：全程 `BigInt` 歐元分（`moneyDigits: 2`）、`lookup.exact`、`traceRuleVal` 納入 `DERIVED_OUTPUT_IDS`、無效草稿同步撤回所有衍生輸出與動態標籤、`weekdayDays (0..5) + weekendDays (0..2) <= 7`、平手感知文案與動態亞軍名稱、預設拒絕分享（`privacy.share: "none"`）。
 
-依共用庫 docs/KNOWLEDGE-LINKS.md 填主領域、次領域、家族文件及功能關係。沒有母版可留空陣列。僅記可公開的依據。
+## 💡 給人看的技術真相與決策依據
 
-```knowledge-links
-{"app":"pt-passe-verde","domain":"待填","secondary":[],"families":[],"links":[]}
-```
+- **為何要比較「四向策略」而非單純比三張票？** 因為 Passe Ferroviário Verde **不涵蓋**里斯本地鐵與 Carris 公車，而 navegante® **不涵蓋** AML 以外的 CP Regional / Intercidades；對跨區通勤族而言，真正最省的方案往往是「Passe Verde + Zapping」（重鐵路輕市區）或「Navegante + Passe Verde」（重鐵路重市區）。將 4 個選項完整並列，4 組快速情境也自然對應 4 個不同勝出者。
+- **2026-01-01 Metro Lisboa / Carris 偶發票價上調**：Zapping 從 2025 年的 €1,66 調漲至 €1,72，Bilhete Simples 從 €1,85 調漲至 €1,90；而 Navegante 月票維持凍漲（€30 / €40 / €20），因此 2026 年損益平衡趟數略降（Municipal + Zapping 為 18 趟，Municipal + Simples 為 16 趟）。
+- **零單程票價防除以零**：`cpSingleFareCents` 允許 `0,00 €`（如零 CP 行程或邊界測試），在 `descriptor.json` 中透過 `safeCpFareDivisor = max(checkedCpSingleFareCents, 1)` 搭配 `logic.if` 回傳 `breakEvenCpTrips = 0`，避免除零錯誤。
 
-## ⚠️ 待裁決衝突／待確認是否過時
+## ⭐ 核心決策與踩坑解法
 
-依 [測試範圍與來源索引](../tools/test-profile.json) 回查原始定案與限制。遇未解衝突列出具體證據與選項，其他驗收繼續。初審只提供中性資料。
+- `calculator-kit` 的 `type: "money"` 輸入欄位在 `descriptor.json` 的 `default` 與 `oracles/index.json` 的 `input` 須傳入十進位字串（依 `format.decimal: ","` 如 `"7,50"`），`min`/`max` 與 `expected` 則為最小單位整數（歐元分字串如 `"750"`）。
+- `calc.js` 的 `parseEurCentsStrict` 同時接受逗號（`7,50`）與小數點（`7.50`）方便葡語／英語鍵盤輸入，並嚴格拒絕千分位空白、負數與超過 2 位小數。
 
-（目前無）
+## 📥 近期收件區
 
-## 🎯 第一層：願景、憲法與真人定案（神聖不可動區）
-
-> 僅在使用者明確拍板後才可增修或廢止；壓縮時不得自動刪除或改寫。任何 AI 接手前必先完整閱讀此區。
-
-### 專案願景與「為什麼要做」
-- （用一句話寫明本專案的核心價值與存在理由）
-
-### 🏛️ 不可動憲法原則
-- （待本專案確立不可妥協的核心原則後補入）
-
-### 真人定案摘要與代號
-- 只存可公開摘要。私人原話及私人路徑不入庫。沿用 tools/test-profile.json 來源 ID，記核准日期、版本、理由、保護的操作與畫面、例外和取代關係。指定保留舊版時附基準提交與核准差異。
-
-## 💡 第二層：給人看的技術真相與決策依據（消滅 AI 黑盒）
-
-> 專門用白話記錄「AI 知道、但真人未必清楚」的平台限制、隱藏假設、技術取捨代價與未來升級選項，供使用者隨時據以下決定。
-
-- （範例：`YYYY-MM-DD`｜平台限制／取捨主題｜白話說明影響與代價｜未來可選方案）
-
-## ⭐ 第三層：核心決策與踩坑解法（按重要度排序）
-
-### 關鍵決策（為何這樣做）
-- （範例：`YYYY-MM-DD`｜主題｜結論與理由｜捨棄方案）
-
-### 踩坑與解法（防重踩）
-- （範例：`YYYY-MM-DD`｜現象｜根因與解法｜選填單向提煉標籤 `[promote:family]` 或 `[promote:global]`）
-
-### 🚫 故意不做／已否決方案（Anti-Patterns）
-- （範例：`YYYY-MM-DD`｜刻意不做／已否決的做法｜一句原因，防止後續 AI 重複提議或重踩）
-
-## 📥 第四層：近期討論收件區（待壓縮）
-
-> 日常討論拍板、解坑、換題、收尾或點名記錄時自動追加於此；滿 10 則、超過 180 行、滿 30 天或里程碑完成時壓縮上移並清空。跨案有價值者加 `[promote:family]` 或 `[promote:global]` 供 `knowledge-check.mjs` 自動彙總。
+- `2026-12-30`：初版 `v001 · Beta` 建置完成（16 組獨立手算 Oracle + 8 組 R230 Probe）。

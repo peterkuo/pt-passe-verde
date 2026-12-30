@@ -1,0 +1,922 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "pt-passe-verde",
+  "cases": [
+    {
+      "id": "PT-PV-01-DEFAULT-MULTIMODAL-COMBO-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "CP-PasseVerde-20EUR",
+        "TML-Navegante-Metropolitano-40EUR",
+        "MetroLisboa-Zapping-2026-172c"
+      ],
+      "input": {
+        "naveganteTier": "metropolitano",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "4",
+        "weekendDays": "1",
+        "cpRailTripsPerMonth": "8",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "urbanFareCents": "172",
+        "naveganteFareCents": "4000",
+        "passeVerdeFareCents": "2000",
+        "weeklyUrbanDays": "5",
+        "urbanTripsPer30d": "43",
+        "cpRailTripsPerMonth": "8",
+        "urbanSingleTotalCents": "7396",
+        "cpSingleTotalCents": "6000",
+        "singleTotalCents": "13396",
+        "passeVerdeComboCents": "9396",
+        "navegantePlusCpSingleCents": "10000",
+        "navegantePlusVerdeCents": "6000",
+        "cheapestOptionCode": "3",
+        "bestMonthlyCostCents": "6000",
+        "secondBestMonthlyCostCents": "9396",
+        "savingsVsNextBestCents": "3396",
+        "savingsVsSingleCents": "7396",
+        "annualizedBestCostCents": "72000",
+        "breakEvenUrbanTrips": "24",
+        "breakEvenCpTrips": "3"
+      },
+      "derivation": [
+        "5 urban days/wk -> round_half_up(10 * 30 / 7) = 43 trips/30d; 43 * €1.72 = €73.96.",
+        "8 CP trips * €7.50 = €60.00. Single = €133.96, Verde+Zapping = €93.96, Nav+CP = €100.00, Nav+Verde = €60.00.",
+        "Navegante Metropolitano + Passe Verde (€60.00) wins by €33.96/mo vs next best (€93.96)."
+      ]
+    },
+    {
+      "id": "PT-PV-02-OCCASIONAL-2WD-SINGLE-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "TML-Navegante-Municipal-30EUR",
+        "MetroLisboa-Zapping-2026-172c"
+      ],
+      "input": {
+        "naveganteTier": "municipal",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "2",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "0",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "urbanFareCents": "172",
+        "naveganteFareCents": "3000",
+        "weeklyUrbanDays": "2",
+        "urbanTripsPer30d": "17",
+        "urbanSingleTotalCents": "2924",
+        "cpSingleTotalCents": "0",
+        "singleTotalCents": "2924",
+        "passeVerdeComboCents": "4924",
+        "navegantePlusCpSingleCents": "3000",
+        "navegantePlusVerdeCents": "5000",
+        "cheapestOptionCode": "0",
+        "bestMonthlyCostCents": "2924",
+        "secondBestMonthlyCostCents": "3000",
+        "savingsVsNextBestCents": "76",
+        "savingsVsSingleCents": "0",
+        "annualizedBestCostCents": "35088",
+        "breakEvenUrbanTrips": "18",
+        "breakEvenCpTrips": "3"
+      },
+      "derivation": [
+        "2 urban days/wk -> round_half_up(4 * 30 / 7) = 17 trips/30d; 17 * €1.72 = €29.24.",
+        "Zapping (€29.24) beats Navegante Municipal (€30.00) by €0.76/mo."
+      ]
+    },
+    {
+      "id": "PT-PV-03-CP-REGIONAL-16TRIPS-VERDE-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "CP-PasseVerde-20EUR",
+        "CP-Regional-Lisboa-Santarem-750c"
+      ],
+      "input": {
+        "naveganteTier": "metropolitano",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "1",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "16",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "weeklyUrbanDays": "1",
+        "urbanTripsPer30d": "9",
+        "urbanSingleTotalCents": "1548",
+        "cpSingleTotalCents": "12000",
+        "singleTotalCents": "13548",
+        "passeVerdeComboCents": "3548",
+        "navegantePlusCpSingleCents": "16000",
+        "navegantePlusVerdeCents": "6000",
+        "cheapestOptionCode": "1",
+        "bestMonthlyCostCents": "3548",
+        "secondBestMonthlyCostCents": "6000",
+        "savingsVsNextBestCents": "2452",
+        "savingsVsSingleCents": "10000",
+        "annualizedBestCostCents": "42576"
+      },
+      "derivation": [
+        "1 urban day/wk -> 9 trips * €1.72 = €15.48. 16 CP trips * €7.50 = €120.00.",
+        "Passe Verde (€20.00) + Zapping (€15.48) = €35.48 beats Navegante+Verde (€60.00) by €24.52/mo."
+      ]
+    },
+    {
+      "id": "PT-PV-04-LISBON-DAILY-MUNICIPAL-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "TML-Navegante-Municipal-30EUR"
+      ],
+      "input": {
+        "naveganteTier": "municipal",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "5",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "0",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "urbanTripsPer30d": "43",
+        "urbanSingleTotalCents": "7396",
+        "singleTotalCents": "7396",
+        "passeVerdeComboCents": "9396",
+        "navegantePlusCpSingleCents": "3000",
+        "navegantePlusVerdeCents": "5000",
+        "cheapestOptionCode": "2",
+        "bestMonthlyCostCents": "3000",
+        "secondBestMonthlyCostCents": "5000",
+        "savingsVsNextBestCents": "2000",
+        "savingsVsSingleCents": "4396",
+        "annualizedBestCostCents": "36000"
+      },
+      "derivation": [
+        "5 urban days/wk (43 trips = €73.96), 0 CP trips -> Navegante Municipal (€30.00) saves €43.96 vs Zapping."
+      ]
+    },
+    {
+      "id": "PT-PV-05-SIMPLE-TICKET-2WD-MUNICIPAL-FLIPS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "MetroLisboa-Simple-2026-190c",
+        "TML-Navegante-Municipal-30EUR"
+      ],
+      "input": {
+        "naveganteTier": "municipal",
+        "urbanTicketType": "simple",
+        "weekdayDays": "2",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "0",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "urbanFareCents": "190",
+        "urbanTripsPer30d": "17",
+        "singleTotalCents": "3230",
+        "navegantePlusCpSingleCents": "3000",
+        "cheapestOptionCode": "2",
+        "bestMonthlyCostCents": "3000",
+        "secondBestMonthlyCostCents": "3230",
+        "savingsVsNextBestCents": "230",
+        "breakEvenUrbanTrips": "16"
+      },
+      "derivation": [
+        "With Bilhete Simples (€1.90, 2026-01-01): 17 * €1.90 = €32.30 > €30.00 Navegante Municipal (break-even 16 trips)."
+      ]
+    },
+    {
+      "id": "PT-PV-06-SENIOR65-DAILY-URBAN-NAVEGANTE-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "TML-Navegante-Senior65-20EUR"
+      ],
+      "input": {
+        "naveganteTier": "senior65",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "3",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "0",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "naveganteFareCents": "2000",
+        "urbanTripsPer30d": "26",
+        "singleTotalCents": "4472",
+        "navegantePlusCpSingleCents": "2000",
+        "navegantePlusVerdeCents": "4000",
+        "cheapestOptionCode": "2",
+        "bestMonthlyCostCents": "2000",
+        "secondBestMonthlyCostCents": "4000",
+        "savingsVsNextBestCents": "2000",
+        "breakEvenUrbanTrips": "12"
+      },
+      "derivation": [
+        "Navegante +65 (€20.00/mo): break-even ceil(2000/172) = 12 trips. At 26 trips (€44.72), Navegante +65 wins."
+      ]
+    },
+    {
+      "id": "PT-PV-07-SENIOR65-MULTIMODAL-COMBO-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "TML-Navegante-Senior65-20EUR",
+        "CP-PasseVerde-20EUR"
+      ],
+      "input": {
+        "naveganteTier": "senior65",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "3",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "4",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "urbanSingleTotalCents": "4472",
+        "cpSingleTotalCents": "3000",
+        "singleTotalCents": "7472",
+        "passeVerdeComboCents": "6472",
+        "navegantePlusCpSingleCents": "5000",
+        "navegantePlusVerdeCents": "4000",
+        "cheapestOptionCode": "3",
+        "bestMonthlyCostCents": "4000",
+        "secondBestMonthlyCostCents": "5000",
+        "savingsVsNextBestCents": "1000",
+        "annualizedBestCostCents": "48000"
+      },
+      "derivation": [
+        "Navegante +65 (€20) + Passe Verde (€20) = €40.00 beats Navegante +65 + 4 CP singles (€50.00) by €10.00/mo."
+      ]
+    },
+    {
+      "id": "PT-PV-08-PURE-CP-INTERCIDADES-LISBOA-PORTO-VERDE-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "CP-PasseVerde-20EUR",
+        "CP-Intercidades-2cl-Lisboa-Porto-2805c"
+      ],
+      "input": {
+        "naveganteTier": "metropolitano",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "0",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "2",
+        "cpSingleFareCents": "28,05"
+      },
+      "expected": {
+        "urbanSingleTotalCents": "0",
+        "cpSingleTotalCents": "5610",
+        "singleTotalCents": "5610",
+        "passeVerdeComboCents": "2000",
+        "navegantePlusCpSingleCents": "9610",
+        "navegantePlusVerdeCents": "6000",
+        "cheapestOptionCode": "1",
+        "bestMonthlyCostCents": "2000",
+        "secondBestMonthlyCostCents": "5610",
+        "savingsVsNextBestCents": "3610",
+        "savingsVsSingleCents": "3610",
+        "breakEvenCpTrips": "1"
+      },
+      "derivation": [
+        "1 round-trip Intercidades 2nd class Lisboa-Porto (2 * €28.05 = €56.10) -> Passe Verde (€20.00) saves €36.10 vs single."
+      ]
+    },
+    {
+      "id": "PT-PV-09-CP-ONLY-BELOW-CLIFF-2TRIPS-750-SINGLE-WINS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "CP-PasseVerde-BreakEven-750c-Below"
+      ],
+      "input": {
+        "naveganteTier": "municipal",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "0",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "2",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "singleTotalCents": "1500",
+        "passeVerdeComboCents": "2000",
+        "cheapestOptionCode": "0",
+        "bestMonthlyCostCents": "1500",
+        "secondBestMonthlyCostCents": "2000",
+        "savingsVsNextBestCents": "500"
+      },
+      "derivation": [
+        "2 CP trips * €7.50 = €15.00 < €20.00 Passe Verde -> Single wins by €5.00."
+      ]
+    },
+    {
+      "id": "PT-PV-10-CP-ONLY-AT-CLIFF-3TRIPS-750-VERDE-WINS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "CP-PasseVerde-BreakEven-750c-At"
+      ],
+      "input": {
+        "naveganteTier": "municipal",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "0",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "3",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "singleTotalCents": "2250",
+        "passeVerdeComboCents": "2000",
+        "cheapestOptionCode": "1",
+        "bestMonthlyCostCents": "2000",
+        "secondBestMonthlyCostCents": "2250",
+        "savingsVsNextBestCents": "250"
+      },
+      "derivation": [
+        "3 CP trips * €7.50 = €22.50 > €20.00 Passe Verde -> Passe Verde wins by €2.50."
+      ]
+    },
+    {
+      "id": "PT-PV-11-EXACT-TIE-CP-2TRIPS-10EUR-SINGLE-TIEBREAK",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "CP-PasseVerde-ExactTie-20EUR"
+      ],
+      "input": {
+        "naveganteTier": "municipal",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "0",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "2",
+        "cpSingleFareCents": "10,00"
+      },
+      "expected": {
+        "singleTotalCents": "2000",
+        "passeVerdeComboCents": "2000",
+        "cheapestOptionCode": "0",
+        "bestMonthlyCostCents": "2000",
+        "secondBestMonthlyCostCents": "2000",
+        "savingsVsNextBestCents": "0",
+        "breakEvenCpTrips": "2"
+      },
+      "derivation": [
+        "Exact tie: 2 * €10.00 = €20.00 == Passe Verde €20.00 -> Option 0 (Single) tie-breaks cleanly with €0.00 diff."
+      ]
+    },
+    {
+      "id": "PT-PV-12-EXACT-TIE-NAVEGANTE-VS-COMBO-2TRIPS-10EUR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "TML-CP-ExactTie-50EUR"
+      ],
+      "input": {
+        "naveganteTier": "municipal",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "5",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "2",
+        "cpSingleFareCents": "10,00"
+      },
+      "expected": {
+        "navegantePlusCpSingleCents": "5000",
+        "navegantePlusVerdeCents": "5000",
+        "cheapestOptionCode": "2",
+        "bestMonthlyCostCents": "5000",
+        "secondBestMonthlyCostCents": "5000",
+        "savingsVsNextBestCents": "0"
+      },
+      "derivation": [
+        "Exact tie between Navegante + CP avulso (€30 + €20 = €50) and Navegante + Passe Verde (€50) -> Option 2 tie-breaks."
+      ]
+    },
+    {
+      "id": "PT-PV-13-ZERO-TRIPS-BOUNDARY",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "PT-ZeroTrips-ZeroFare-Guard"
+      ],
+      "input": {
+        "naveganteTier": "metropolitano",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "0",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "0",
+        "cpSingleFareCents": "0,00"
+      },
+      "expected": {
+        "weeklyUrbanDays": "0",
+        "urbanTripsPer30d": "0",
+        "singleTotalCents": "0",
+        "passeVerdeComboCents": "2000",
+        "navegantePlusCpSingleCents": "4000",
+        "navegantePlusVerdeCents": "6000",
+        "cheapestOptionCode": "0",
+        "bestMonthlyCostCents": "0",
+        "secondBestMonthlyCostCents": "2000",
+        "savingsVsNextBestCents": "2000",
+        "annualizedBestCostCents": "0",
+        "breakEvenCpTrips": "0"
+      },
+      "derivation": [
+        "Zero trips and €0.00 CP fare -> Single = €0.00, breakEvenCpTrips = 0 without division by zero."
+      ]
+    },
+    {
+      "id": "PT-PV-14-METRO-3WD-ZAPPING-NAVEGANTE-METRO-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "TML-Navegante-Metropolitano-40EUR",
+        "MetroLisboa-Zapping-2026-172c"
+      ],
+      "input": {
+        "naveganteTier": "metropolitano",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "3",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "0",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "urbanTripsPer30d": "26",
+        "singleTotalCents": "4472",
+        "navegantePlusCpSingleCents": "4000",
+        "cheapestOptionCode": "2",
+        "bestMonthlyCostCents": "4000",
+        "secondBestMonthlyCostCents": "4472",
+        "savingsVsNextBestCents": "472"
+      },
+      "derivation": [
+        "3 urban days/wk -> 26 trips * €1.72 = €44.72 > €40.00 Navegante Metropolitano (saves €4.72/mo)."
+      ]
+    },
+    {
+      "id": "PT-PV-15-METRO-2WD-ZAPPING-SINGLE-WINS",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "TML-Navegante-Metropolitano-40EUR",
+        "MetroLisboa-Zapping-2026-172c"
+      ],
+      "input": {
+        "naveganteTier": "metropolitano",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "2",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "0",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "urbanTripsPer30d": "17",
+        "singleTotalCents": "2924",
+        "navegantePlusCpSingleCents": "4000",
+        "cheapestOptionCode": "0",
+        "bestMonthlyCostCents": "2924",
+        "secondBestMonthlyCostCents": "4000",
+        "savingsVsNextBestCents": "1076"
+      },
+      "derivation": [
+        "2 urban days/wk -> 17 trips * €1.72 = €29.24 < €40.00 Navegante Metropolitano -> Zapping wins by €10.76/mo."
+      ]
+    },
+    {
+      "id": "PT-PV-16-MAX-BOUNDARY-7DAYS-60CP-100EUR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "PT-MaxBoundary-7d-60cp-100EUR"
+      ],
+      "input": {
+        "naveganteTier": "metropolitano",
+        "urbanTicketType": "simple",
+        "weekdayDays": "5",
+        "weekendDays": "2",
+        "cpRailTripsPerMonth": "60",
+        "cpSingleFareCents": "100,00"
+      },
+      "expected": {
+        "weeklyUrbanDays": "7",
+        "urbanTripsPer30d": "60",
+        "urbanSingleTotalCents": "11400",
+        "cpSingleTotalCents": "600000",
+        "singleTotalCents": "611400",
+        "passeVerdeComboCents": "13400",
+        "navegantePlusCpSingleCents": "604000",
+        "navegantePlusVerdeCents": "6000",
+        "cheapestOptionCode": "3",
+        "bestMonthlyCostCents": "6000",
+        "secondBestMonthlyCostCents": "13400",
+        "savingsVsNextBestCents": "7400",
+        "savingsVsSingleCents": "605400",
+        "annualizedBestCostCents": "72000",
+        "breakEvenUrbanTrips": "22",
+        "breakEvenCpTrips": "1"
+      },
+      "derivation": [
+        "Max bounds (5 wd + 2 we = 7 d/wk, 60 CP trips @ €100.00): Single = €6 114.00, Combo = €60.00 (saves €6 054.00/mo)."
+      ]
+    },
+    {
+      "id": "PT-PV-17-SUB23-FREE-TIER-0EUR-COMBO-20EUR",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "TML-Navegante-Sub23-Free-0EUR",
+        "CP-PasseVerde-20EUR"
+      ],
+      "input": {
+        "naveganteTier": "free",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "4",
+        "weekendDays": "1",
+        "cpRailTripsPerMonth": "6",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "naveganteFareCents": "0",
+        "urbanSingleTotalCents": "7396",
+        "cpSingleTotalCents": "4500",
+        "singleTotalCents": "11896",
+        "passeVerdeComboCents": "9396",
+        "navegantePlusCpSingleCents": "4500",
+        "navegantePlusVerdeCents": "2000",
+        "cheapestOptionCode": "3",
+        "bestMonthlyCostCents": "2000",
+        "secondBestMonthlyCostCents": "4500",
+        "savingsVsNextBestCents": "2500",
+        "savingsVsSingleCents": "9896",
+        "annualizedBestCostCents": "24000",
+        "breakEvenUrbanTrips": "0",
+        "breakEvenCpTrips": "3"
+      },
+      "derivation": [
+        "Sub23/Free Navegante (€0.00) + Passe Verde (€20.00) = €20.00/mo beats Navegante €0 + 6 CP singles (€45.00) by €25.00/mo."
+      ]
+    },
+    {
+      "id": "PT-PV-18-SUB23-FREE-URBAN-ONLY-0EUR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "pt-cp-navegante-2026",
+      "sourceRefs": [
+        "TML-Navegante-Sub23-Free-0EUR"
+      ],
+      "input": {
+        "naveganteTier": "free",
+        "urbanTicketType": "zapping",
+        "weekdayDays": "5",
+        "weekendDays": "0",
+        "cpRailTripsPerMonth": "0",
+        "cpSingleFareCents": "7,50"
+      },
+      "expected": {
+        "naveganteFareCents": "0",
+        "singleTotalCents": "7396",
+        "navegantePlusCpSingleCents": "0",
+        "navegantePlusVerdeCents": "2000",
+        "cheapestOptionCode": "2",
+        "bestMonthlyCostCents": "0",
+        "secondBestMonthlyCostCents": "2000",
+        "savingsVsNextBestCents": "2000",
+        "savingsVsSingleCents": "7396",
+        "annualizedBestCostCents": "0",
+        "breakEvenUrbanTrips": "0"
+      },
+      "derivation": [
+        "Sub23/Free Navegante (€0.00) with 0 outside-AML CP trips -> Navegante wins at €0.00/mo."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "PT-PV-AMOUNT-001: Exact EUR cents parser (0,00..200,00 EUR with comma decimal), rejecting negatives, >2 decimals, grouping spaces, and >200,00 EUR",
+      "digits": 2,
+      "decimal": ",",
+      "group": " ",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "min": "0",
+      "max": "20000",
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "1 000,00",
+        null
+      ],
+      "extra": [
+        [
+          "7,50",
+          750
+        ],
+        [
+          "1,72",
+          172
+        ],
+        [
+          "20,00",
+          2000
+        ],
+        [
+          "45,50",
+          4550
+        ],
+        [
+          "7,555",
+          null
+        ],
+        [
+          "-1,00",
+          null
+        ],
+        [
+          "200,01",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "weekdayDaysField": {
+        "basis": "PT-PV-FIELD-WEEKDAYS-001: weekdayDays accepts whole integers 0..5 and retracts weeklyUrbanDays on empty, negative, fractional, or >5",
+        "field": "weekdayDays",
+        "outputId": "weeklyUrbanDays",
+        "valid": [
+          "4",
+          5
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "2,5",
+            null
+          ],
+          [
+            "6",
+            null
+          ],
+          [
+            "0",
+            1
+          ],
+          [
+            "5",
+            6
+          ]
+        ]
+      },
+      "weekendDaysField": {
+        "basis": "PT-PV-FIELD-WEEKEND-001: weekendDays accepts whole integers 0..2 (keeping weekday+weekend <= 7) and retracts on invalid values",
+        "field": "weekendDays",
+        "outputId": "weeklyUrbanDays",
+        "valid": [
+          "1",
+          5
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "1,5",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "0",
+            4
+          ],
+          [
+            "2",
+            6
+          ]
+        ]
+      },
+      "cpTripsField": {
+        "basis": "PT-PV-FIELD-CPTRIPS-001: cpRailTripsPerMonth accepts whole integers 0..60 and retracts cpSingleTotalCents on invalid/out-of-range values",
+        "field": "cpRailTripsPerMonth",
+        "outputId": "cpSingleTotalCents",
+        "valid": [
+          "8",
+          6000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "4,5",
+            null
+          ],
+          [
+            "61",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "60",
+            45000
+          ]
+        ]
+      },
+      "cpSingleFareField": {
+        "basis": "PT-PV-FIELD-CPFARE-001: cpSingleFareCents accepts 0,00..200,00 EUR (2 decimals) and retracts cpSingleTotalCents on empty, negative, >2 decimals, or >200,00",
+        "field": "cpSingleFareCents",
+        "outputId": "cpSingleTotalCents",
+        "valid": [
+          "7,50",
+          6000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-5,00",
+            null
+          ],
+          [
+            "7,505",
+            null
+          ],
+          [
+            "200,01",
+            null
+          ],
+          [
+            "0,00",
+            0
+          ],
+          [
+            "10,00",
+            8000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "cpSingleToPasseVerdeCliff": {
+        "basis": "PT-PV-BOUNDARY-CP-VERDE-3: CP-only at €7.50/trip flips from Single (2 trips = €15.00) to Passe Verde (3 trips = €20.00 vs €22.50)",
+        "field": "cpRailTripsPerMonth",
+        "outputId": "cheapestOptionCode",
+        "before": [
+          {
+            "naveganteTier": "municipal",
+            "urbanTicketType": "zapping",
+            "weekdayDays": "0",
+            "weekendDays": "0",
+            "cpRailTripsPerMonth": "2",
+            "cpSingleFareCents": "7,50"
+          },
+          0
+        ],
+        "at": [
+          {
+            "naveganteTier": "municipal",
+            "urbanTicketType": "zapping",
+            "weekdayDays": "0",
+            "weekendDays": "0",
+            "cpRailTripsPerMonth": "3",
+            "cpSingleFareCents": "7,50"
+          },
+          1
+        ],
+        "after": [
+          {
+            "naveganteTier": "municipal",
+            "urbanTicketType": "zapping",
+            "weekdayDays": "0",
+            "weekendDays": "0",
+            "cpRailTripsPerMonth": "4",
+            "cpSingleFareCents": "7,50"
+          },
+          1
+        ]
+      },
+      "urbanZappingToNaveganteMetroCliff": {
+        "basis": "PT-PV-BOUNDARY-URBAN-METRO-3WD: Metropolitano Zapping (€1.72) flips from Single (2 wd = 17 trips = €29.24) to Navegante Metropolitano (3 wd = 26 trips = €44.72 > €40.00)",
+        "field": "weekdayDays",
+        "outputId": "cheapestOptionCode",
+        "before": [
+          {
+            "naveganteTier": "metropolitano",
+            "urbanTicketType": "zapping",
+            "weekdayDays": "2",
+            "weekendDays": "0",
+            "cpRailTripsPerMonth": "0",
+            "cpSingleFareCents": "7,50"
+          },
+          0
+        ],
+        "at": [
+          {
+            "naveganteTier": "metropolitano",
+            "urbanTicketType": "zapping",
+            "weekdayDays": "3",
+            "weekendDays": "0",
+            "cpRailTripsPerMonth": "0",
+            "cpSingleFareCents": "7,50"
+          },
+          2
+        ],
+        "after": [
+          {
+            "naveganteTier": "metropolitano",
+            "urbanTicketType": "zapping",
+            "weekdayDays": "4",
+            "weekendDays": "0",
+            "cpRailTripsPerMonth": "0",
+            "cpSingleFareCents": "7,50"
+          },
+          2
+        ]
+      },
+      "naveganteToComboCliff": {
+        "basis": "PT-PV-BOUNDARY-NAVEGANTE-COMBO-3CP: Daily Lisboa commuter (5 wd) at €7.50 CP flips from Navegante+CP single (2 CP = €45.00) to Navegante+Passe Verde (3 CP = €50.00 vs €52.50)",
+        "field": "cpRailTripsPerMonth",
+        "outputId": "cheapestOptionCode",
+        "before": [
+          {
+            "naveganteTier": "municipal",
+            "urbanTicketType": "zapping",
+            "weekdayDays": "5",
+            "weekendDays": "0",
+            "cpRailTripsPerMonth": "2",
+            "cpSingleFareCents": "7,50"
+          },
+          2
+        ],
+        "at": [
+          {
+            "naveganteTier": "municipal",
+            "urbanTicketType": "zapping",
+            "weekdayDays": "5",
+            "weekendDays": "0",
+            "cpRailTripsPerMonth": "3",
+            "cpSingleFareCents": "7,50"
+          },
+          3
+        ],
+        "after": [
+          {
+            "naveganteTier": "municipal",
+            "urbanTicketType": "zapping",
+            "weekdayDays": "5",
+            "weekendDays": "0",
+            "cpRailTripsPerMonth": "4",
+            "cpSingleFareCents": "7,50"
+          },
+          3
+        ]
+      }
+    }
+  }
+}
